@@ -22,6 +22,18 @@ The output workbook must preserve the template's two-sheet structure:
 - Use audited annual reports over unaudited summaries when both are available for the same annual period.
 - Use the latest quarterly report only for the added quarter column and latest-period analysis, not as a replacement for a complete annual year in Sheet2.
 
+## Subagent-Driven Execution
+
+For multi-source tasks, drive execution with subagents when available:
+
+- Main agent is the controller: read this skill, identify periods, assign tasks, integrate outputs, and perform final workbook validation.
+- Dispatch a source-extraction subagent for each independent source group when there are multiple companies, multiple PDFs/XLS/DOCX groups, or scanned/complex files.
+- Each extraction subagent must return a structured table by period and item, with source file/page/sheet evidence and uncertainty notes; it must not edit the final workbook.
+- Dispatch one workbook-builder subagent only after extraction outputs are reconciled. It writes Sheet1 values, preserves formulas/styles, adds quarter column `E` when needed, and saves the workbook.
+- Dispatch a reviewer subagent after workbook generation. It verifies period alignment, formulas, Q/R preservation, bold rows, quarter formatting, `资产负债率`, and layout/pivot residue.
+- If reviewer finds material issues, dispatch a fix subagent with the full finding list, then re-review before delivery.
+- Do not parallelize subagents that edit the same workbook. Parallelize extraction only; serialize workbook build, fix, and review steps.
+
 ## Period Handling
 
 - Sheet1 columns `B:D` are the latest three complete annual periods.
